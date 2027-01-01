@@ -57,25 +57,98 @@ const HangingPhotoItem: React.FC<HangingPhotoItemProps> = ({ photo, index }) => 
       style={{ transformOrigin: 'top center' }}
       className="relative inline-flex flex-col items-center shrink-0 cursor-grab active:cursor-grabbing touch-pan-y select-none pt-4"
     >
-      {/* Clothespin / Binder Clip / Paperclip attaching photo to the twine */}
+      {/* Realistic SVG Clothespin / Binder Clip / Paperclip */}
       <div
         aria-hidden="true"
-        className="absolute -top-1.5 z-20 flex flex-col items-center pointer-events-none"
+        className="absolute -top-3.5 z-20 flex flex-col items-center pointer-events-none drop-shadow-[0_3px_4px_rgba(58,44,36,0.32)]"
       >
         {clipType === 0 && (
-          <div className="w-3 h-8 rounded-[2px] bg-gradient-to-b from-[#D8A468] via-[#C68E52] to-[#B0793F] border border-[#7C5228]/40 shadow-sm flex flex-col justify-between py-1.5">
-            <span className="w-full h-[1.5px] bg-[#7C5228]/40" />
-            <span className="w-full h-[2px] bg-[#8E8B84]/70" />
-          </div>
+          /* Realistic Wooden Clothespin */
+          <svg width="22" height="44" viewBox="0 0 22 44" fill="none">
+            <defs>
+              <linearGradient id="woodGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#B8824B" />
+                <stop offset="35%" stopColor="#E1B27B" />
+                <stop offset="70%" stopColor="#CE975D" />
+                <stop offset="100%" stopColor="#9E6A36" />
+              </linearGradient>
+            </defs>
+            {/* Back prong */}
+            <path d="M7 2 L15 2 L14 40 L8 40 Z" fill="#9E6A36" opacity="0.55" />
+            {/* Front sculpted wooden body */}
+            <path
+              d="M6.5 1.5 C6.5 0.7 7.2 0 8 0 L14 0 C14.8 0 15.5 0.7 15.5 1.5 L14.8 18 L15.6 20 L14.6 41.5 C14.5 42.3 13.8 43 13 43 L9 43 C8.2 43 7.5 42.3 7.4 41.5 L6.4 20 L7.2 18 Z"
+              fill="url(#woodGrad)"
+              stroke="#7A4F24"
+              strokeWidth="0.6"
+            />
+            {/* Wood grain lines */}
+            <line x1="9.5" y1="3" x2="9.2" y2="39" stroke="#8C5B2B" strokeOpacity="0.28" strokeWidth="0.6" />
+            <line x1="12.6" y1="5" x2="12.4" y2="41" stroke="#FFF2DC" strokeOpacity="0.35" strokeWidth="0.5" />
+            {/* Metallic wire spring coil */}
+            <rect x="4.5" y="17.2" width="13" height="3.2" rx="1.2" fill="#A9ADB2" stroke="#5E6368" strokeWidth="0.6" />
+            <line x1="5.5" y1="18.2" x2="16.5" y2="18.2" stroke="#F4F6F8" strokeWidth="0.7" />
+            <circle cx="5.2" cy="18.8" r="1.4" fill="#8C9196" stroke="#4A4E52" strokeWidth="0.5" />
+            <circle cx="16.8" cy="18.8" r="1.4" fill="#8C9196" stroke="#4A4E52" strokeWidth="0.5" />
+          </svg>
         )}
+
         {clipType === 1 && (
-          <div className="flex flex-col items-center">
-            <div className="w-3.5 h-3.5 rounded-t-full border-2 border-[#7A726B] -mb-1" />
-            <div className="w-6 h-3.5 rounded-[2px] bg-[#2C2522] border border-black/40 shadow-sm" />
-          </div>
+          /* Realistic Black Steel Binder Clip */
+          <svg width="34" height="36" viewBox="0 0 34 36" fill="none">
+            <defs>
+              <linearGradient id="binderSteel" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#3B3532" />
+                <stop offset="50%" stopColor="#1E1A18" />
+                <stop offset="100%" stopColor="#0F0D0C" />
+              </linearGradient>
+            </defs>
+            {/* Chrome wire handles */}
+            <path
+              d="M12 16 C10 6 12 2 17 2 C22 2 24 6 22 16"
+              stroke="#B8BCC2"
+              strokeWidth="2"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <path
+              d="M12.5 15.5 C10.8 6.5 12.5 2.8 17 2.8 C21.5 2.8 23.2 6.5 21.5 15.5"
+              stroke="#F3F5F7"
+              strokeWidth="0.7"
+              strokeLinecap="round"
+              fill="none"
+            />
+            {/* Triangular folded steel clamp */}
+            <path
+              d="M5 17 L29 17 L31 31.5 C31 32.8 30 33.5 28.8 33.5 L5.2 33.5 C4 33.5 3 32.8 3 31.5 Z"
+              fill="url(#binderSteel)"
+              stroke="#080706"
+              strokeWidth="0.7"
+            />
+            {/* Rolled silver top lip & highlight */}
+            <rect x="6" y="15.5" width="22" height="2.8" rx="1.2" fill="#2A2523" stroke="#5E5651" strokeWidth="0.5" />
+            <line x1="6" y1="31.5" x2="28" y2="31.5" stroke="#6E6660" strokeOpacity="0.45" strokeWidth="0.8" />
+          </svg>
         )}
+
         {clipType === 2 && (
-          <div className="w-2.5 h-7 rounded-full border-2 border-[#8D847B] bg-transparent shadow-xs" />
+          /* Realistic Brushed-Metal Paperclip */
+          <svg width="18" height="38" viewBox="0 0 18 38" fill="none">
+            <path
+              d="M5.5 13 L5.5 28 C5.5 31.2 12.5 31.2 12.5 28 L12.5 7.5 C12.5 3 4.5 3 4.5 7.5 L4.5 29 C4.5 34.5 14 34.5 14 29 L14 11"
+              stroke="#7A7671"
+              strokeWidth="2.1"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <path
+              d="M5.5 13 L5.5 28 C5.5 31.2 12.5 31.2 12.5 28 L12.5 7.5 C12.5 3 4.5 3 4.5 7.5 L4.5 29 C4.5 34.5 14 34.5 14 29 L14 11"
+              stroke="#ECE9E4"
+              strokeWidth="0.85"
+              strokeLinecap="round"
+              fill="none"
+            />
+          </svg>
         )}
       </div>
 
@@ -142,21 +215,29 @@ export const HangingPhotoThread: React.FC<HangingPhotoThreadProps> = ({
               aria-hidden="true"
               viewBox="0 0 1000 34"
               preserveAspectRatio="none"
-              className="w-full h-7 pointer-events-none select-none -mb-5"
+              className="w-full h-7 pointer-events-none select-none -mb-5 drop-shadow-[0_2px_2px_rgba(58,44,36,0.18)]"
             >
               <path
                 d="M 0,6 Q 500,32 1000,6"
                 fill="none"
-                stroke="#B68E62"
-                strokeWidth="2.4"
+                stroke="#B98E5C"
+                strokeWidth="3"
                 strokeLinecap="round"
               />
               <path
-                d="M 0,6.8 Q 500,32.8 1000,6.8"
+                d="M 0,6 Q 500,32 1000,6"
                 fill="none"
-                stroke="#7A5A38"
-                strokeOpacity="0.28"
-                strokeWidth="1"
+                stroke="#E5C396"
+                strokeWidth="1.2"
+                strokeDasharray="4 4"
+                strokeLinecap="round"
+              />
+              <path
+                d="M 0,7 Q 500,33 1000,7"
+                fill="none"
+                stroke="#6E4E2E"
+                strokeOpacity="0.35"
+                strokeWidth="0.9"
               />
             </svg>
 
