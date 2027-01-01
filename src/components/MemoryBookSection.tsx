@@ -427,9 +427,7 @@ export const MemoryBookSection: React.FC<MemoryBookSectionProps> = ({
                         </div>
                       </div>
 
-                      <div className="mt-3 sm:mt-6 pt-2.5 sm:pt-4 border-t border-[#3A2C24]/10 flex items-center justify-between text-[10px] sm:text-xs text-[#6E5A4F]">
-                        <span className="hidden sm:inline">2 Polaroid slots · Replaceable</span>
-                        <span className="sm:hidden">Photos</span>
+                      <div className="mt-3 sm:mt-6 pt-2.5 sm:pt-4 border-t border-[#3A2C24]/10 flex items-center justify-end text-[10px] sm:text-xs text-[#6E5A4F]">
                         <span className="font-handwritten text-sm sm:text-lg">
                           p. {currentMonth.index * 2 + 2}
                         </span>
