@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+:root {
+  --paper-ivory: #f7f2e9;
+  --paper-cream: #fcf9f2;
+  --paper-warm: #efe7d8;
+  --ink-brown: #3a2c24;
+  --muted-brown: #6e5a4f;
+  --dusty-rose: #c88d8d;
+  --dusty-rose-deep: #a66969;
+  --dusty-rose-soft: #ead4d2;
+  --envelope-ochre: #f2aa3e;
+  --envelope-ochre-mid: #e6982e;
+  --envelope-ochre-deep: #d6851f;
+}
+
+html,
+body {
+  scroll-behavior: smooth;
+  background-color: var(--paper-ivory);
+  color: var(--ink-brown);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  overscroll-behavior: none;
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.font-serif-editorial {
+  font-family: "Newsreader", Georgia, serif;
+}
+
+.font-handwritten {
+  font-family: "Caveat", cursive;
+}
+
+.font-sans-clean {
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+/* Subtle tactile paper grain overlay */
+.paper-grain-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 45;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+/* 3D book and page flip helpers */
+.perspective-1600 {
+  perspective: 1600px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Filmstrip marquee using CSS keyframes & translateX(-50%) */
+@keyframes filmstrip-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.filmstrip-viewport {
+  position: relative;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 7%,
+    black 93%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 7%,
+    black 93%,
+    transparent 100%
+  );
+}
+
+.filmstrip-track {
+  display: flex;
+  width: max-content;
+  animation: filmstrip-marquee 42s linear infinite;
+  will-change: transform;
+}
+
+.filmstrip-viewport:hover .filmstrip-track,
+.filmstrip-viewport:focus-within .filmstrip-track,
+.filmstrip-track.is-paused {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filmstrip-viewport {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .filmstrip-track {
+    animation: none;
+    width: auto;
+  }
+
+  .filmstrip-duplicate-group {
+    display: none !important;
+  }
+}
+
+/* Custom subtle scrollbar for chapter modal */
+.editorial-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.editorial-scroll::-webkit-scrollbar-track {
+  background: rgba(110, 90, 79, 0.08);
+}
+
+.editorial-scroll::-webkit-scrollbar-thumb {
+  background: rgba(110, 90, 79, 0.28);
+  border-radius: 9999px;
+}
