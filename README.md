@@ -1,32 +1,23 @@
-# React + TypeScript + Vite
+# The 2026 Archives
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A personal year-in-review editorial scrapbook for **Sathvika**, built with React, TypeScript, Tailwind CSS, Framer Motion, and GSAP.
 
-Currently, two official plugins are available:
+## Sections
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Archive** — Cutout collage typography (`2026 Archive`) with gathering and scattering scrapbook photos.
+- **Memory Book** — Interactive 3D perspective book (*Twelve Months, One Me*) with touch-swipe page turning, monthly highlights, and an interactive hanging-thread photo gallery.
+- **The Film** — 3D rotating horizontal/vertical video carousel with continuous looping reels.
+- **The Letter** — Animated sealed envelope (*To January me*) that opens and unfolds into a year-end letter.
 
-## React Compiler
+## Local Development
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Build for production:
+
+```bash
+npm run build
+```
