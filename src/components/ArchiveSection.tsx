@@ -346,9 +346,9 @@ const CutoutLetter: React.FC<CutoutLetterProps> = ({
   prefersReducedMotion,
 }) => {
   const dir = index % 2 === 0 ? 1 : -1;
-  const scrollTilt = useTransform(scrollYProgress, [0, 0.35], [0, dir * 5.5]);
-  const velocityShake = useTransform(smoothVelocity, [-1.5, 0, 1.5], [-dir * 6, 0, dir * 6]);
-  const velocityY = useTransform(smoothVelocity, [-1.5, 0, 1.5], [-dir * 3, 0, dir * 3]);
+  const scrollTilt = useTransform(scrollYProgress, [0, 0.35], [0, dir * 13]);
+  const velocityShake = useTransform(smoothVelocity, [-1.5, 0, 1.5], [-dir * 14, 0, dir * 14]);
+  const velocityY = useTransform(smoothVelocity, [-1.5, 0, 1.5], [-dir * 7, 0, dir * 7]);
 
   const combinedRotate = useTransform(
     [scrollTilt, velocityShake],
