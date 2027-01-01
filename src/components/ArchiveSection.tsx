@@ -3,6 +3,8 @@ import {
   motion,
   useScroll,
   useTransform,
+  useVelocity,
+  useSpring,
   useReducedMotion,
   type MotionValue,
 } from 'framer-motion';
@@ -324,6 +326,63 @@ const FloatingPhotoCard: React.FC<FloatingPhotoCardProps> = ({
   );
 };
 
+interface CutoutLetterProps {
+  item: CutoutChar;
+  index: number;
+  delay: number;
+  sizeClass: string;
+  scrollYProgress: MotionValue<number>;
+  smoothVelocity: MotionValue<number>;
+  prefersReducedMotion: boolean | null;
+}
+
+const CutoutLetter: React.FC<CutoutLetterProps> = ({
+  item,
+  index,
+  delay,
+  sizeClass,
+  scrollYProgress,
+  smoothVelocity,
+  prefersReducedMotion,
+}) => {
+  const dir = index % 2 === 0 ? 1 : -1;
+  const scrollTilt = useTransform(scrollYProgress, [0, 0.35], [0, dir * 5.5]);
+  const velocityShake = useTransform(smoothVelocity, [-1.5, 0, 1.5], [-dir * 6, 0, dir * 6]);
+  const velocityY = useTransform(smoothVelocity, [-1.5, 0, 1.5], [-dir * 3, 0, dir * 3]);
+
+  const combinedRotate = useTransform(
+    [scrollTilt, velocityShake],
+    ([t, v]: number[]) => item.rotate + (prefersReducedMotion ? 0 : t + v)
+  );
+  const combinedY = useTransform(
+    velocityY,
+    (v) => item.yOffset + (prefersReducedMotion ? 0 : v)
+  );
+
+  return (
+    <motion.img
+      src={item.src}
+      alt=""
+      style={{
+        rotate: combinedRotate,
+        y: combinedY,
+      }}
+      initial={
+        prefersReducedMotion
+          ? { opacity: 1 }
+          : { opacity: 0, y: 14, rotate: item.rotate * 2 }
+      }
+      animate={{ opacity: 1 }}
+      transition={{
+        duration: 0.55,
+        delay,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      className={`${sizeClass} w-auto object-contain drop-shadow-[0_4px_8px_rgba(58,44,36,0.22)]`}
+    />
+  );
+};
+
 interface ArchiveSectionProps {
   onOpenMemoryBook: () => void;
 }
@@ -338,6 +397,13 @@ export const ArchiveSection: React.FC<ArchiveSectionProps> = ({
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start start', 'end start'],
+  });
+
+  const scrollVelocity = useVelocity(scrollYProgress);
+  const smoothVelocity = useSpring(scrollVelocity, {
+    stiffness: 240,
+    damping: 18,
+    mass: 0.5,
   });
 
   const centerScale = useTransform(
@@ -395,22 +461,15 @@ export const ArchiveSection: React.FC<ArchiveSectionProps> = ({
           {/* "2026" row */}
           <span aria-hidden="true" className="flex items-center justify-center gap-1.5 sm:gap-2.5">
             {YEAR_CUTOUTS.map((item, i) => (
-              <motion.img
+              <CutoutLetter
                 key={`yr-${i}`}
-                src={item.src}
-                alt=""
-                initial={
-                  prefersReducedMotion
-                    ? { opacity: 1 }
-                    : { opacity: 0, y: 12, rotate: item.rotate * 2 }
-                }
-                animate={{ opacity: 1, y: item.yOffset, rotate: item.rotate }}
-                transition={{
-                  duration: 0.55,
-                  delay: 0.05 * i,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className="h-10 sm:h-16 md:h-20 w-auto object-contain drop-shadow-[0_4px_8px_rgba(58,44,36,0.22)]"
+                item={item}
+                index={i}
+                delay={0.05 * i}
+                sizeClass="h-10 sm:h-16 md:h-20"
+                scrollYProgress={scrollYProgress}
+                smoothVelocity={smoothVelocity}
+                prefersReducedMotion={prefersReducedMotion}
               />
             ))}
           </span>
@@ -418,22 +477,15 @@ export const ArchiveSection: React.FC<ArchiveSectionProps> = ({
           {/* "Archive" row */}
           <span aria-hidden="true" className="flex items-center justify-center gap-1 sm:gap-1.5 flex-wrap">
             {ARCHIVE_CUTOUTS.map((item, i) => (
-              <motion.img
+              <CutoutLetter
                 key={`arch-${i}`}
-                src={item.src}
-                alt=""
-                initial={
-                  prefersReducedMotion
-                    ? { opacity: 1 }
-                    : { opacity: 0, y: 14, rotate: item.rotate * 2 }
-                }
-                animate={{ opacity: 1, y: item.yOffset, rotate: item.rotate }}
-                transition={{
-                  duration: 0.55,
-                  delay: 0.22 + 0.045 * i,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className="h-9 sm:h-14 md:h-[4.25rem] w-auto object-contain drop-shadow-[0_4px_8px_rgba(58,44,36,0.22)]"
+                item={item}
+                index={i + YEAR_CUTOUTS.length}
+                delay={0.22 + 0.045 * i}
+                sizeClass="h-9 sm:h-14 md:h-[4.25rem]"
+                scrollYProgress={scrollYProgress}
+                smoothVelocity={smoothVelocity}
+                prefersReducedMotion={prefersReducedMotion}
               />
             ))}
           </span>
