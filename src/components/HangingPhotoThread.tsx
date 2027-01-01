@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Camera, Plus, Wind, Trash2 } from 'lucide-react';
 import type { MonthPhotoSlot } from '../data/archiveContent';
@@ -113,10 +113,10 @@ const HangingPhotoItem: React.FC<HangingPhotoItemProps> = ({
             alt={photo.alt}
             draggable={false}
             onError={() => setImgError(true)}
-            className="block w-auto h-auto max-w-[180px] sm:max-w-[230px] max-h-[220px] sm:max-h-[270px] object-contain rounded-[2px]"
+            className="block w-auto h-auto max-w-[138px] sm:max-w-[210px] max-h-[175px] sm:max-h-[250px] object-contain rounded-[2px]"
           />
         ) : (
-          <div className="w-[150px] sm:w-[175px] h-[185px] sm:h-[210px] bg-gradient-to-br from-[#EDE1D1] via-[#E4D3BE] to-[#D6C0A5] flex flex-col items-center justify-center p-3 text-center rounded-[2px] border border-[#5C4534]/12">
+          <div className="w-[125px] sm:w-[165px] h-[155px] sm:h-[200px] bg-gradient-to-br from-[#EDE1D1] via-[#E4D3BE] to-[#D6C0A5] flex flex-col items-center justify-center p-3 text-center rounded-[2px] border border-[#5C4534]/12">
             <Camera className="w-5 h-5 text-[#5C4534]/55 mb-1.5" strokeWidth={1.5} />
             <span className="text-[10px] uppercase tracking-[0.14em] text-[#5C4534]/70">
               Empty Slot
@@ -142,10 +142,19 @@ export const HangingPhotoThread: React.FC<HangingPhotoThreadProps> = ({
   protectedCount,
 }) => {
   const [shakeWave, setShakeWave] = useState(0);
+  const [perRow, setPerRow] = useState(2);
 
-  // Split into rows of 4 on desktop (or natural wrapping rows with their own twine)
+  // Mobile-first: 2 photos per twine row on phones, 4 per row on desktop
+  useEffect(() => {
+    const updatePerRow = () => {
+      setPerRow(window.innerWidth < 640 ? 2 : 4);
+    };
+    updatePerRow();
+    window.addEventListener('resize', updatePerRow);
+    return () => window.removeEventListener('resize', updatePerRow);
+  }, []);
+
   const rows: MonthPhotoSlot[][] = [];
-  const perRow = 4;
   for (let i = 0; i < photos.length; i += perRow) {
     rows.push(photos.slice(i, i + perRow));
   }
@@ -192,16 +201,16 @@ export const HangingPhotoThread: React.FC<HangingPhotoThreadProps> = ({
         </div>
       </div>
 
-      {/* Hanging Twine Rows */}
+      {/* Hanging Twine Rows — no scrollbar, new row created automatically */}
       <div className="space-y-8 pt-2">
         {rows.map((rowPhotos, rowIdx) => (
-          <div key={rowIdx} className="relative pt-2 pb-4 overflow-x-auto no-scrollbar">
-            {/* Curved Twine String SVG spanning the row */}
+          <div key={rowIdx} className="relative pt-2 pb-4 overflow-x-clip">
+            {/* Curved Twine String SVG spanning full width */}
             <svg
               aria-hidden="true"
               viewBox="0 0 1000 34"
               preserveAspectRatio="none"
-              className="w-full min-w-[540px] h-7 pointer-events-none select-none -mb-5"
+              className="w-full h-7 pointer-events-none select-none -mb-5"
             >
               <path
                 d="M 0,6 Q 500,32 1000,6"
@@ -220,7 +229,7 @@ export const HangingPhotoThread: React.FC<HangingPhotoThreadProps> = ({
             </svg>
 
             {/* Photos hanging along the twine */}
-            <div className="relative z-10 flex items-start justify-start sm:justify-around gap-5 sm:gap-6 px-3 min-w-max sm:min-w-0">
+            <div className="relative z-10 flex items-start justify-around gap-3 sm:gap-6 px-2 sm:px-3">
               {rowPhotos.map((photo, idxInRow) => {
                 const globalIndex = rowIdx * perRow + idxInRow;
                 return (

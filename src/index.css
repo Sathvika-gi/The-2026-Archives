@@ -126,6 +126,16 @@ body {
   }
 }
 
+/* Hide scrollbars cleanly */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Custom subtle scrollbar for chapter modal */
 .editorial-scroll::-webkit-scrollbar {
   width: 8px;
