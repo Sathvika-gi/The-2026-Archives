@@ -53,7 +53,52 @@ function sanitizePath(key: string, fileName: string): string {
   return `${safeKey}-${Date.now()}.${ext}`;
 }
 
+const ALLOWED_IMAGE_TYPES = new Set([
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+  'image/heic',
+  'image/heif',
+  'image/avif',
+]);
+
+const ALLOWED_VIDEO_TYPES = new Set([
+  'video/mp4',
+  'video/webm',
+  'video/quicktime',
+  'video/x-m4v',
+]);
+
+const MAX_IMAGE_BYTES = 15 * 1024 * 1024; // 15 MB
+const MAX_VIDEO_BYTES = 100 * 1024 * 1024; // 100 MB
+
+function validateUploadFile(key: string, file: File): void {
+  const isVideo = key.startsWith('film-video:');
+  const mime = (file.type || '').toLowerCase();
+
+  if (isVideo) {
+    if (mime && !ALLOWED_VIDEO_TYPES.has(mime)) {
+      throw new Error('Unsupported video format. Please upload MP4, MOV, or WebM.');
+    }
+    if (file.size > MAX_VIDEO_BYTES) {
+      throw new Error('Video file is too large (max 100 MB).');
+    }
+  } else {
+    // Disallow SVG and non-image MIME types to prevent stored XSS
+    if (!ALLOWED_IMAGE_TYPES.has(mime)) {
+      throw new Error('Unsupported image format. Please upload JPG, PNG, WebP, or HEIC.');
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      throw new Error('Image file is too large (max 15 MB).');
+    }
+  }
+}
+
 export async function saveMediaBlob(key: string, file: File): Promise<string> {
+  validateUploadFile(key, file);
+
   if (isSupabaseConfigured && supabase) {
     const path = sanitizePath(key, file.name);
     const { error } = await supabase.storage

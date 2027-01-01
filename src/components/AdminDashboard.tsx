@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ArrowLeft,
   Camera,
@@ -9,9 +9,12 @@ import {
   CheckCircle2,
   Upload,
   RotateCcw,
+  Lock,
+  LogOut,
+  AlertCircle,
 } from 'lucide-react';
 import { useArchive } from '../context/ArchiveContext';
-import { isSupabaseConfigured } from '../utils/supabaseClient';
+import { isSupabaseConfigured, supabase } from '../utils/supabaseClient';
 
 type AdminTab = 'archive' | 'book' | 'film' | 'letter';
 
@@ -48,7 +51,64 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onGoToSite }) =>
   const [statusMessage, setStatusMessage] = useState<string>(
     isSupabaseConfigured ? 'Synced to Live Cloud' : 'Saved on device'
   );
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+
+  // Supabase Auth state (enforced when live cloud is configured)
+  const [authChecked, setAuthChecked] = useState(!isSupabaseConfigured);
+  const [isAuthenticated, setIsAuthenticated] = useState(!isSupabaseConfigured);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [isSigningIn, setIsSigningIn] = useState(false);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+    let active = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      setIsAuthenticated(Boolean(data.session));
+      setAuthChecked(true);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      setIsAuthenticated(Boolean(session));
+      setAuthChecked(true);
+    });
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
+  }, []);
+
+  const handleSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!supabase) return;
+    setAuthError(null);
+    setIsSigningIn(true);
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    setIsSigningIn(false);
+    if (error) {
+      setAuthError(error.message);
+    }
+  };
+
+  const handleSignOut = async () => {
+    if (!supabase) return;
+    await supabase.auth.signOut();
+  };
+
+  const runSafeUpload = async (fn: () => Promise<void>, successMsg: string) => {
+    setErrorMessage(null);
+    try {
+      await fn();
+      flashStatus(successMsg);
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error ? err.message : 'Upload failed. Please try again.'
+      );
+    }
+  };
 
   const flashStatus = (msg: string) => {
     setStatusMessage(msg);
@@ -58,6 +118,87 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onGoToSite }) =>
   };
 
   const activeMonth = months[selectedMonthIdx] ?? months[0];
+
+  if (!authChecked) {
+    return (
+      <div className="min-h-screen bg-[#F7F2E9] text-[#3A2C24] flex items-center justify-center p-4">
+        <p className="text-sm text-[#6E5A4F]">Checking studio session…</p>
+      </div>
+    );
+  }
+
+  if (isSupabaseConfigured && !isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-[#F7F2E9] text-[#3A2C24] flex flex-col items-center justify-center p-4">
+        <div className="w-full max-w-sm rounded-2xl bg-[#FCF9F2] border border-[#3A2C24]/12 shadow-lg p-6 space-y-5">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.22em] text-[#A66969] font-semibold">
+                /admin_newyear
+              </p>
+              <h1 className="font-serif-editorial text-2xl text-[#3A2C24]">
+                2026 Archive Studio
+              </h1>
+            </div>
+            <span className="w-9 h-9 rounded-full bg-[#EFE7D8] flex items-center justify-center text-[#A66969]">
+              <Lock className="w-4 h-4" aria-hidden="true" />
+            </span>
+          </div>
+
+          <p className="text-xs text-[#6E5A4F]">
+            Sign in with your Supabase admin account to upload photos, videos, and edit text.
+          </p>
+
+          <form onSubmit={handleSignIn} className="space-y-3">
+            <label className="block">
+              <span className="text-xs text-[#6E5A4F]">Email</span>
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-[#3A2C24]/15 bg-[#F7F2E9] px-3 py-2 text-sm text-[#3A2C24]"
+              />
+            </label>
+            <label className="block">
+              <span className="text-xs text-[#6E5A4F]">Password</span>
+              <input
+                type="password"
+                required
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-[#3A2C24]/15 bg-[#F7F2E9] px-3 py-2 text-sm text-[#3A2C24]"
+              />
+            </label>
+
+            {authError && (
+              <p className="text-xs text-[#A66969] bg-[#F1E1DF] px-3 py-2 rounded-lg">
+                {authError}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={isSigningIn}
+              className="w-full py-2.5 rounded-full bg-[#3A2C24] text-[#FCF9F2] text-sm font-medium hover:bg-[#523F35] disabled:opacity-60 cursor-pointer"
+            >
+              {isSigningIn ? 'Signing in…' : 'Sign in'}
+            </button>
+          </form>
+
+          <button
+            type="button"
+            onClick={onGoToSite}
+            className="w-full text-center text-xs text-[#6E5A4F] hover:text-[#3A2C24] underline underline-offset-4 cursor-pointer"
+          >
+            Back to 2026 Archive
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#F7F2E9] text-[#3A2C24] pb-20">
@@ -87,6 +228,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onGoToSite }) =>
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               <span>View Site</span>
             </button>
+
+            {isSupabaseConfigured && (
+              <button
+                type="button"
+                onClick={handleSignOut}
+                aria-label="Sign out"
+                title="Sign out"
+                className="p-2 rounded-full border border-[#3A2C24]/15 text-[#6E5A4F] hover:text-[#3A2C24] hover:bg-[#EFE7D8] cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -120,6 +273,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onGoToSite }) =>
       </header>
 
       <main className="max-w-4xl mx-auto px-4 pt-6 space-y-6">
+        {errorMessage && (
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-3 rounded-xl bg-[#F1E1DF] border border-[#A66969]/30 px-4 py-3 text-xs sm:text-sm text-[#7D4444]"
+          >
+            <span className="inline-flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+              {errorMessage}
+            </span>
+            <button
+              type="button"
+              onClick={() => setErrorMessage(null)}
+              className="text-xs underline cursor-pointer shrink-0"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
         {/* Mobile save status pill */}
         <div className="sm:hidden flex items-center justify-between text-xs text-[#6E5A4F] bg-[#FCF9F2] border border-[#3A2C24]/10 rounded-xl px-3.5 py-2.5">
           <span>Photos &amp; videos save directly on this device.</span>
@@ -237,8 +408,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onGoToSite }) =>
                         onChange={async (e) => {
                           const file = e.target.files?.[0];
                           if (!file) return;
-                          await uploadArchivePhotoFile(photo.id, file);
-                          flashStatus('Photo saved');
+                          await runSafeUpload(
+                            () => uploadArchivePhotoFile(photo.id, file),
+                            'Photo saved'
+                          );
                           e.target.value = '';
                         }}
                       />
@@ -517,12 +690,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onGoToSite }) =>
                                   onChange={async (e) => {
                                     const file = e.target.files?.[0];
                                     if (!file) return;
-                                    await uploadMonthPhotoFile(
-                                      activeMonth.id,
-                                      photo.id,
-                                      file
+                                    await runSafeUpload(
+                                      () => uploadMonthPhotoFile(activeMonth.id, photo.id, file),
+                                      'Photo saved'
                                     );
-                                    flashStatus('Photo saved');
                                     e.target.value = '';
                                   }}
                                 />
@@ -703,8 +874,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onGoToSite }) =>
                       onChange={async (e) => {
                         const file = e.target.files?.[0];
                         if (!file) return;
-                        await uploadFilmVideoFile(clip.id, file);
-                        flashStatus('Video saved');
+                        await runSafeUpload(
+                          () => uploadFilmVideoFile(clip.id, file),
+                          'Video saved'
+                        );
                         e.target.value = '';
                       }}
                     />
