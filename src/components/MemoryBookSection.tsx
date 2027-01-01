@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   BookOpen,
@@ -33,6 +33,7 @@ export const MemoryBookSection: React.FC<MemoryBookSectionProps> = ({
   const [isHovered, setIsHovered] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [flipState, setFlipState] = useState<FlipState | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const [chapterModalMonthId, setChapterModalMonthId] = useState<string | null>(
     null
   );
@@ -342,8 +343,31 @@ export const MemoryBookSection: React.FC<MemoryBookSectionProps> = ({
                 })}
               </div>
 
-              {/* Book Spread Frame — Side-by-side 2-page book on mobile first */}
-              <div className="relative perspective-1600">
+              {/* Book Spread Frame — Side-by-side 2-page book on mobile first with touch swipe */}
+              <div
+                className="relative perspective-1600 touch-pan-y"
+                onTouchStart={(e) => {
+                  const t = e.touches[0];
+                  if (t) {
+                    touchStartRef.current = { x: t.clientX, y: t.clientY };
+                  }
+                }}
+                onTouchEnd={(e) => {
+                  const start = touchStartRef.current;
+                  touchStartRef.current = null;
+                  const t = e.changedTouches[0];
+                  if (!start || !t) return;
+                  const dx = t.clientX - start.x;
+                  const dy = t.clientY - start.y;
+                  if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
+                    if (dx < 0) {
+                      turnToMonth(activeIndex + 1);
+                    } else {
+                      turnToMonth(activeIndex - 1);
+                    }
+                  }
+                }}
+              >
                 <div className="relative rounded-xl sm:rounded-2xl bg-[#543F34] p-1.5 sm:p-4 shadow-[0_28px_60px_-18px_rgba(58,44,36,0.42)] border border-[#3A2C24]/30">
                   <div className="relative grid grid-cols-2 rounded-lg sm:rounded-xl overflow-hidden bg-[#FCF9F2] shadow-inner preserve-3d">
                     {/* Center Spine Gutter Shadow (Visible on Mobile & Desktop) */}
