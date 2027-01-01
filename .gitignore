@@ -12,6 +12,8 @@ dist
 dist-ssr
 *.local
 .env
+.env.example
+SUPABASE_SETUP.md
 
 # Editor directories and files
 .vscode/*
