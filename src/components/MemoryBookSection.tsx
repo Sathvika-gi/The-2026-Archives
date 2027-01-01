@@ -27,12 +27,7 @@ interface FlipState {
 export const MemoryBookSection: React.FC<MemoryBookSectionProps> = ({
   externalOpenSignal,
 }) => {
-  const {
-    months,
-    sectionTexts,
-    addMonthGalleryPhoto,
-    removeMonthGalleryPhoto,
-  } = useArchive();
+  const { months, sectionTexts } = useArchive();
   const prefersReducedMotion = useReducedMotion();
   const [isOpen, setIsOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -588,20 +583,13 @@ export const MemoryBookSection: React.FC<MemoryBookSectionProps> = ({
                   ))}
                 </div>
 
-                {/* Interactive Hanging Photo Thread (unlimited photos, natural image aspect ratio) */}
+                {/* Interactive Hanging Photo Thread (natural image aspect ratio) */}
                 <div className="mt-10">
                   <HangingPhotoThread
                     photos={[
                       ...chapterModalMonth.photos,
                       ...chapterModalMonth.chapterGallery,
                     ]}
-                    protectedCount={chapterModalMonth.photos.length}
-                    onAddPhoto={(file) =>
-                      addMonthGalleryPhoto(chapterModalMonth.id, file)
-                    }
-                    onRemoveExtraPhoto={(photoId) =>
-                      removeMonthGalleryPhoto(chapterModalMonth.id, photoId)
-                    }
                   />
                 </div>
               </div>
